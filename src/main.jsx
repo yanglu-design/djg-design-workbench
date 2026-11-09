@@ -33,10 +33,10 @@ const { Sider, Content } = Layout;
 const { Text, Title } = Typography;
 const DOWNLOAD_SCALE = 2;
 const internalBannerTemplates = {
-  "system-highlight": { label: "系统宣传(亮点)", background: "#DEFFE3", highlight: "#00CDBF", artwork: new URL("../icon/新功能配图1.svg", import.meta.url).href, artworkWidth: 132 },
-  "system-normal": { label: "系统宣传(普通)", background: "#D1FAFF", highlight: "#00BFFF", artwork: new URL("../icon/新功能配图2.svg", import.meta.url).href, artworkWidth: 132 },
-  "miniapp-normal": { label: "小程序宣传(普通)", background: "#CAE9FF", highlight: "#3486FC", artwork: new URL("../icon/小程序配图1.svg", import.meta.url).href, artworkWidth: 120 },
-  "miniapp-important": { label: "小程序宣传(重点)", background: "#FFF4CA", highlight: "#FFA755", artwork: new URL("../icon/小程序配图2.svg", import.meta.url).href, artworkWidth: 120 },
+  "system-highlight": { label: "系统宣传(亮点)", background: "#DEFFE3", highlight: "#00CDBF", artwork: new URL("../icon/新功能配图1.webp", import.meta.url).href, artworkWidth: 132 },
+  "system-normal": { label: "系统宣传(普通)", background: "#D1FAFF", highlight: "#00BFFF", artwork: new URL("../icon/新功能配图2.webp", import.meta.url).href, artworkWidth: 132 },
+  "miniapp-normal": { label: "小程序宣传(普通)", background: "#CAE9FF", highlight: "#3486FC", artwork: new URL("../icon/小程序配图1.webp", import.meta.url).href, artworkWidth: 120 },
+  "miniapp-important": { label: "小程序宣传(重点)", background: "#FFF4CA", highlight: "#FFA755", artwork: new URL("../icon/小程序配图2.webp", import.meta.url).href, artworkWidth: 120 },
 };
 
 function getInternalTemplateState(templateType = "system-highlight") {
