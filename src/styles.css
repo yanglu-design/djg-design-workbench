@@ -522,13 +522,15 @@ select {
 
 .previewViewport {
   align-items: center;
+  box-sizing: border-box;
   display: flex;
   flex: 1;
+  height: 188px;
   justify-content: flex-start;
   min-height: 0;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 64px 0;
+  padding: 0;
 }
 
 .configPanel.ant-card {
@@ -571,13 +573,17 @@ select {
 
 .configRow {
   display: grid !important;
-  grid-template-columns: 160px minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: 200px 200px minmax(0, 1fr) minmax(0, 1fr);
   width: 100%;
 }
 
 .configRow .ant-form-item {
   min-width: 0;
   width: 100%;
+}
+
+.configRow.configRow-internal {
+  grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1fr);
 }
 
 .configRow .ant-select,
@@ -699,7 +705,15 @@ select {
   overflow: visible;
   padding: 0;
   position: relative;
-  width: 160px;
+  width: 200px;
+}
+
+.bannerPositionRadioGroup {
+  width: 200px;
+}
+
+.layoutRadioGroup.bannerPositionRadioGroup .ant-radio-button-wrapper {
+  flex-basis: 100px;
 }
 
 .layoutRadioGroup::after {
@@ -718,7 +732,7 @@ select {
   border-radius: 6px !important;
   box-shadow: none !important;
   color: rgba(0, 0, 0, 0.9);
-  flex: 0 0 80px;
+  flex: 0 0 100px;
   font-size: 14px;
   font-weight: 400;
   height: 30px;
@@ -1226,6 +1240,66 @@ select {
   color: #ea572e;
 }
 
+.internalBannerCanvas {
+  align-items: center;
+  background: linear-gradient(91deg, #cae9ff 0%, #ffffff 100%);
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  height: 40px;
+  margin: 0 auto;
+  max-width: 1904px;
+  min-width: 1200px;
+  overflow: hidden;
+  width: clamp(1200px, max(100%, var(--banner-fit-width)), 1904px);
+}
+
+.internalBannerArtwork {
+  flex: 0 0 120px;
+  height: 40px;
+  overflow: hidden;
+  position: relative;
+}
+
+.internalBannerArtwork img {
+  display: block;
+  height: 40px;
+  object-fit: contain;
+  width: 100%;
+}
+
+.internalBannerMessage {
+  color: rgba(0, 0, 0, 0.9);
+  flex: 0 0 auto;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.internalBannerHighlight {
+  color: var(--internal-highlight, #3486fc);
+}
+
+.internalBannerButton {
+  align-items: center;
+  background: var(--internal-highlight);
+  border: 0;
+  border-radius: 14px;
+  color: #ffffff;
+  display: inline-flex;
+  flex-shrink: 0;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  height: 28px;
+  justify-content: center;
+  line-height: 20px;
+  min-width: 80px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
 .bannerCanvas {
   align-items: center;
   background: var(--banner-bg);
@@ -1359,14 +1433,16 @@ select {
     flex-direction: column;
   }
 
-  .configRow {
+  .configRow,
+  .configRow.configRow-internal {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
 }
 
 @media (max-width: 640px) {
-  .configRow {
+  .configRow,
+  .configRow.configRow-internal {
     grid-template-columns: 1fr;
   }
 

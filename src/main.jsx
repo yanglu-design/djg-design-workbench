@@ -32,6 +32,19 @@ import "./styles.css";
 const { Sider, Content } = Layout;
 const { Text, Title } = Typography;
 const DOWNLOAD_SCALE = 2;
+const internalBannerTemplates = {
+  "system-highlight": { label: "系统宣传(亮点)", background: "#DEFFE3", highlight: "#00CDBF", artwork: new URL("../icon/新功能配图1.svg", import.meta.url).href, artworkWidth: 132 },
+  "system-normal": { label: "系统宣传(普通)", background: "#D1FAFF", highlight: "#00BFFF", artwork: new URL("../icon/新功能配图2.svg", import.meta.url).href, artworkWidth: 132 },
+  "miniapp-normal": { label: "小程序宣传(普通)", background: "#CAE9FF", highlight: "#3486FC", artwork: new URL("../icon/小程序配图1.svg", import.meta.url).href, artworkWidth: 120 },
+  "miniapp-important": { label: "小程序宣传(重点)", background: "#FFF4CA", highlight: "#FFA755", artwork: new URL("../icon/小程序配图2.svg", import.meta.url).href, artworkWidth: 120 },
+};
+
+function getInternalTemplateState(templateType = "system-highlight") {
+  const message = "手机小程序支持随时查看物流预警，实时掌握预警动态啦！";
+  const start = message.indexOf("查看物流预警");
+  return { templateType, align: "left", message, buttonText: "马上使用", highlightRanges: [{ start, end: start + "查看物流预警".length }] };
+}
+
 const logoUrl = new URL("../icon/logo.png", import.meta.url).href;
 const welcomeUrl = new URL("../icon/欢迎图.webp", import.meta.url).href;
 const homeToolImageMap = {
@@ -681,7 +694,12 @@ function PlaceholderPage({ title, description }) {
 
 function App() {
   const [currentPage, setCurrentPage] = useState("home");
-  const [state, setState] = useState(() => getTemplateState("normal"));
+  const [topBannerState, setTopBannerState] = useState(() => getTemplateState("normal"));
+  const [internalBannerState, setInternalBannerState] = useState(() => getInternalTemplateState());
+  const [bannerPosition, setBannerPosition] = useState("system-top");
+  const isInternalBanner = bannerPosition === "page-internal";
+  const state = isInternalBanner ? internalBannerState : topBannerState;
+  const setState = isInternalBanner ? setInternalBannerState : setTopBannerState;
   const [modalState, setModalState] = useState(() => getModalTemplateState());
   const [downloadLabel, setDownloadLabel] = useState("生成并下载");
   const [downloading, setDownloading] = useState(false);
@@ -692,12 +710,12 @@ function App() {
   const messageInputRef = useRef(null);
   const modalTitleInputRef = useRef(null);
   const modalBodyInputRef = useRef(null);
-  const config = useMemo(() => buildConfig(state), [state]);
+  const config = useMemo(() => ({ ...buildConfig(state), internalTemplate: isInternalBanner ? internalBannerTemplates[state.templateType] : undefined }), [state, isInternalBanner]);
   const currentPageMeta = pageMetaMap[currentPage] || pageMetaMap.banner;
   const currentPageCanDownload = currentPage === "banner" || currentPage === "modal";
 
   useEffect(() => {
-    if (currentPage !== "banner") return;
+    if (currentPage !== "banner" || isInternalBanner) return;
 
     Promise.allSettled(
       [
@@ -709,6 +727,7 @@ function App() {
     });
   }, [
     currentPage,
+    isInternalBanner,
     config.icon.enabled,
     config.icon.type,
     config.button.enabled,
@@ -725,7 +744,7 @@ function App() {
   }
 
   function handleTemplateChange(templateType) {
-    setState((current) => getTemplateState(templateType, current.align));
+    setState((current) => isInternalBanner ? getInternalTemplateState(templateType) : getTemplateState(templateType, current.align));
   }
 
   function handleReset() {
@@ -734,7 +753,7 @@ function App() {
       return;
     }
 
-    setState((current) => getTemplateState(current.templateType, current.align));
+    setState((current) => isInternalBanner ? getInternalTemplateState(current.templateType) : getTemplateState(current.templateType, current.align));
   }
 
   function getMessageSelection() {
@@ -969,20 +988,32 @@ function App() {
                   title={
                     <Space size={16}>
                       <Text strong>实时预览</Text>
-                      <Text type="secondary">横幅尺寸固定为：1920*60</Text>
+                      <Text type="secondary">横幅尺寸固定为：{bannerPosition === "page-internal" ? "1904*40" : "1920*60"}</Text>
                     </Space>
                   }
                   bordered={false}
                 >
                   <div className="previewViewport">
-                    <BannerCanvas config={config} />
+                    <BannerCanvas config={config} position={bannerPosition} />
                   </div>
                 </Card>
 
                 <Card className="configPanel" title="内容配置" bordered={false}>
                   <Form layout="vertical" requiredMark={false} className="configForm">
-                    <Flex gap={16} className="configRow">
-                      <Form.Item label="布局">
+                    <Flex gap={16} className={`configRow${bannerPosition === "page-internal" ? " configRow-internal" : ""}`}>
+                      <Form.Item label="横幅展示位置">
+                        <Radio.Group
+                          className="layoutRadioGroup bannerPositionRadioGroup"
+                          optionType="button"
+                          buttonStyle="solid"
+                          value={bannerPosition}
+                          onChange={(event) => setBannerPosition(event.target.value)}
+                        >
+                          <Radio.Button value="system-top">系统顶部</Radio.Button>
+                          <Radio.Button value="page-internal">页面内部</Radio.Button>
+                        </Radio.Group>
+                      </Form.Item>
+                      {bannerPosition === "system-top" && <Form.Item label="布局">
                         <Radio.Group
                           className="layoutRadioGroup"
                           optionType="button"
@@ -996,11 +1027,11 @@ function App() {
                             </Radio.Button>
                           ))}
                         </Radio.Group>
-                      </Form.Item>
+                      </Form.Item>}
                       <Form.Item label="模版类型">
                         <Select
                           value={state.templateType}
-                          options={Object.entries(bannerTemplates).map(([value, item]) => ({ value, label: item.label }))}
+                          options={Object.entries(isInternalBanner ? internalBannerTemplates : bannerTemplates).map(([value, item]) => ({ value, label: item.label }))}
                           onChange={handleTemplateChange}
                         />
                       </Form.Item>
@@ -1361,7 +1392,31 @@ function remapRangesToLine(ranges, lineStart, lineEnd) {
   );
 }
 
-function BannerCanvas({ config, exportWidth }) {
+function BannerCanvas({ config, exportWidth, position = "system-top" }) {
+  if (position === "page-internal") {
+    const template = config.internalTemplate || internalBannerTemplates["system-highlight"];
+    return (
+      <div className="internalBannerCanvas" style={{
+        background: `linear-gradient(91deg, ${template.background} 0%, #FFFFFF 100%)`,
+        "--internal-highlight": template.highlight,
+        "--banner-fit-width": `${config.metrics.previewWidth}px`,
+        minWidth: exportWidth ? `${exportWidth}px` : undefined,
+        width: exportWidth ? `${exportWidth}px` : undefined,
+      }}>
+        <div className="internalBannerArtwork" style={{ flexBasis: template.artworkWidth }}>
+          <img src={template.artwork} width={template.artworkWidth} height={40} decoding="async" alt="" draggable={false} />
+        </div>
+        <span className="internalBannerMessage">
+          {splitMessageSegments(config.content.message, config.content.highlightRanges).map((segment, index) => (
+            <span key={`${segment.text}-${index}`} className={segment.highlighted ? "internalBannerHighlight" : undefined}>
+              {segment.text}
+            </span>
+          ))}
+        </span>
+        {config.button.enabled && <button type="button" className="internalBannerButton">{config.button.text}</button>}
+      </div>
+    );
+  }
   return (
     <div
       className={`bannerCanvas bannerCanvas-${config.layout} theme-${config.theme.name}`}
@@ -1599,11 +1654,53 @@ function round(value) {
 }
 
 async function renderBannerDownloadCanvas(config) {
+  if (config.internalTemplate) return renderInternalBannerDownloadCanvas(config);
   await Promise.all([
     config.icon.enabled && config.icon.type,
     config.decoration.enabled && config.button.enabled && config.decoration.type,
   ].filter(Boolean).map((type) => ensureInlineAsset(type)));
   return renderPreviewSvgToCanvas(config);
+}
+
+async function renderInternalBannerDownloadCanvas(config) {
+  const width = 1904;
+  const height = 40;
+  const host = document.createElement("div");
+  host.style.cssText = "position:fixed;left:-10000px;top:0;width:1904px;height:40px;opacity:0;pointer-events:none;transform:none;zoom:1";
+  document.body.append(host);
+  const root = createRoot(host);
+  try {
+    root.render(<BannerCanvas config={config} position="page-internal" exportWidth={width} />);
+    await nextFrame();
+    if (document.fonts?.ready) await document.fonts.ready;
+    await nextFrame();
+    const source = host.querySelector(".internalBannerCanvas");
+    if (!source) throw new Error("未找到页面内部横幅预览");
+    const rootRect = source.getBoundingClientRect();
+    const template = config.internalTemplate;
+    const parts = [
+      `<defs>${svgLinearGradient("internalBg", `linear-gradient(91deg, ${template.background}, #FFFFFF)`)}</defs>`,
+      `<rect width="${width}" height="${height}" fill="url(#internalBg)"/>`,
+    ];
+    const artwork = source.querySelector(".internalBannerArtwork img");
+    if (artwork) {
+      const href = await imageSourceToDataUrl(artwork.src);
+      parts.push(svgImage(href, getRelativeRect(artwork, rootRect)));
+    }
+    const button = source.querySelector(".internalBannerButton");
+    if (button) parts.push(svgMeasuredBox(button, getRelativeRect(button, rootRect)));
+    for (const container of source.querySelectorAll(".internalBannerMessage, .internalBannerButton")) {
+      const rect = getRelativeRect(container, rootRect);
+      for (const run of collectMeasuredTextRuns(container, rootRect)) {
+        parts.push(svgMeasuredTextRun({ ...run, y: rect.y + rect.height / 2, exportTextTarget: "internal-banner" }));
+      }
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${parts.join("")}</svg>`;
+    return await renderSvgUrlToCanvas(URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" })), width, height);
+  } finally {
+    root.unmount();
+    host.remove();
+  }
 }
 
 async function renderModalPreviewToCanvas(config) {
