@@ -46,6 +46,10 @@ function getInternalTemplateState(templateType = "system-highlight") {
 }
 
 const logoUrl = new URL("../icon/logo.png", import.meta.url).href;
+const siteIcon = document.querySelector("link[rel='icon']") || document.head.appendChild(document.createElement("link"));
+siteIcon.rel = "icon";
+siteIcon.type = "image/png";
+siteIcon.href = logoUrl;
 const welcomeUrl = new URL("../icon/欢迎图.webp", import.meta.url).href;
 const homeToolImageMap = {
   banner: new URL("../icon/功能配图/横幅广告配置器.webp", import.meta.url).href,
@@ -1696,7 +1700,7 @@ async function renderInternalBannerDownloadCanvas(config) {
       }
     }
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${parts.join("")}</svg>`;
-    return await renderSvgUrlToCanvas(URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" })), width, height);
+    return await renderSvgUrlToCanvas(URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" })), width, height, 1);
   } finally {
     root.unmount();
     host.remove();
@@ -1874,17 +1878,17 @@ async function renderMeasuredModalSvgToCanvas(element, width, height) {
   return await renderSvgUrlToCanvas(url, width, height);
 }
 
-async function renderSvgUrlToCanvas(url, width, height) {
+async function renderSvgUrlToCanvas(url, width, height, scale = DOWNLOAD_SCALE) {
   try {
     const image = await loadImage(url);
     const canvas = document.createElement("canvas");
-    canvas.width = Math.round(width * DOWNLOAD_SCALE);
-    canvas.height = Math.round(height * DOWNLOAD_SCALE);
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("当前浏览器不支持 Canvas 导出");
-    context.scale(DOWNLOAD_SCALE, DOWNLOAD_SCALE);
+    context.scale(scale, scale);
     context.drawImage(image, 0, 0, width, height);
     assertCanvasExportable(canvas);
     return canvas;
